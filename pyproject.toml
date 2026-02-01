@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-meeting-notes-poc"
+version = "0.1.0"
+description = "Simple AI meeting notes POC"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "openai>=1.50.0",
+  "python-dotenv>=1.0.0",
+  "pyannote.audio>=3.1.1",
+  "torch>=2.0.0",
+  "typing_extensions>=4.0.0;python_version<'3.10'",
+]
+
+[project.scripts]
+ai-notetaker = "ai_notetaker.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ai_notetaker"]
