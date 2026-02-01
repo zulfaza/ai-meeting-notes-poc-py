@@ -4,38 +4,23 @@ CLI tool to automatically generate meeting notes from video recordings. Extracts
 
 ## Code Flow
 
-```
-Video File
-    ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ 1. extract_audio()                                               │
-│    ffmpeg: video → mono 16kHz WAV                               │
-└─────────────────────────────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ 2. transcribe()                                                  │
-│    OpenAI whisper-1: audio → text segments (start, end, text)   │
-└─────────────────────────────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ 3. diarize()                                                     │
-│    pyannote/speaker-diarization-3.1: audio → speaker segments   │
-│    Uses MPS/CUDA if available, else CPU                         │
-│    Caches results to diarization.json                           │
-└─────────────────────────────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ 4. assign_speakers() (merge.py)                                  │
-│    Match transcript segments to speakers by time overlap        │
-│    Each text segment assigned to speaker with max overlap       │
-└─────────────────────────────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────────────────────────────┐
-│ 5. summarize()                                                   │
-│    GPT-5-nano: speaker transcript → summary + action items      │
-└─────────────────────────────────────────────────────────────────┘
-    ↓
-Meeting Notes (summary.md)
+```mermaid
+flowchart TD
+    Video[Video File] --> Step1[1. extract_audio]
+    Step1 -->|ffmpeg: video → mono 16kHz WAV| Audio[audio.wav]
+
+    Audio --> Step2[2. transcribe]
+    Step2 -->|OpenAI whisper-1| Transcript[transcript.json<br/>text segments]
+
+    Audio --> Step3[3. diarize]
+    Step3 -->|pyannote/speaker-diarization-3.1<br/>MPS/CUDA/CPU| Diarization[diarization.json<br/>speaker segments]
+
+    Transcript --> Step4[4. assign_speakers<br/>merge.py]
+    Diarization --> Step4
+    Step4 -->|match by time overlap| Merged[speaker_segments.json<br/>speaker_transcript.txt]
+
+    Merged --> Step5[5. summarize]
+    Step5 -->|GPT-5-nano| Summary[summary.md<br/>Meeting Notes]
 ```
 
 ## Module Overview
